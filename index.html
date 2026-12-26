@@ -17,13 +17,10 @@ input{width:100%;padding:12px;border-radius:10px;border:1px solid #1e90ff;backgr
 .mission{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #16213d}
 .mission input{width:22px;height:22px;margin:0}
 .done{opacity:.45;text-decoration:line-through}
-#avatar{display:block;margin:auto;width:230px;filter:drop-shadow(0 0 14px #00aaff)}
+#avatar{display:block;margin:auto;width:230px;filter:drop-shadow(0 0 14px #00aaff);animation:float 3s ease-in-out infinite}
 .part{fill:#12365e;stroke:#35d6ff;stroke-width:2;cursor:pointer;transition:.3s}
 .part:hover,.part.sel{fill:#00aaff}
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
-#avatar{animation:float 3s ease-in-out infinite}
-@keyframes flex{0%,100%{transform:translateY(0)}50%{transform:translateY(22px)}}
-.flexing{animation:flex .8s ease-in-out 10!important}
 #toast{position:fixed;left:16px;right:16px;top:16px;background:#0b1e3a;border:1px solid #35d6ff;border-radius:14px;padding:14px;display:none;z-index:9;box-shadow:0 0 24px #00aaff}
 .badge{display:inline-block;padding:9px 12px;margin:5px;border:1px solid #35d6ff;border-radius:20px}
 .locked{opacity:.3}
@@ -33,14 +30,12 @@ nav a{flex:1;text-align:center;color:#35d6ff;padding:14px 2px;text-decoration:no
 </style></head><body>
 <div id="toast"></div>
 <h1>BODY SYSTEM 2.0</h1>
-
 <section class="card" id="painel">
 <h2>⚔️ Painel do Jogador</h2>
 <p><b>Classe:</b> Hunter &nbsp; <b>Patente:</b> <span id="rank">E</span></p>
 <h3>Nível <span id="level">1</span></h3>
 <div class="bar"><div class="fill" id="xpfill"></div></div>
 <p><span id="xp">100</span> / <span id="xpnext">500</span> XP</p>
-
 <svg id="avatar" viewBox="0 0 200 340">
 <circle class="part" data-p="cabeca" cx="100" cy="32" r="24"/>
 <path class="part" data-p="peito" d="M62 62 Q100 48 138 62 L132 125 Q100 138 68 125 Z"/>
@@ -53,18 +48,15 @@ nav a{flex:1;text-align:center;color:#35d6ff;padding:14px 2px;text-decoration:no
 <p style="text-align:center">👆 Toca numa parte do corpo do Hunter</p>
 <div class="card" id="info">Seleciona um músculo para veres o treino.</div>
 <button onclick="animar()">▶️ Ver boneco a fazer flexões</button>
-
 <div class="stat"><span>💪 Força</span><b id="forca">10</b></div>
 <div class="stat"><span>🏃 Resistência</span><b id="resist">10</b></div>
 <div class="stat"><span>🧠 Disciplina</span><b id="disc">10</b></div>
 <div class="stat"><span>🔥 Dias seguidos</span><b id="streak">1</b></div>
 </section>
-
 <section class="card" id="missoes">
 <h2>📜 Missões Diárias</h2>
 <div id="lista"></div>
 </section>
-
 <section class="card" id="treino">
 <h2>🏋️ Centro de Treino</h2>
 <p>Descanso entre séries</p>
@@ -72,7 +64,6 @@ nav a{flex:1;text-align:center;color:#35d6ff;padding:14px 2px;text-decoration:no
 <button onclick="descanso()">Iniciar descanso de 60s</button>
 <button onclick="ganhar(30,'Treino concluído')">✅ Concluir treino (+30 XP)</button>
 </section>
-
 <section class="card" id="evolucao">
 <h2>📈 Evolução Física</h2>
 <p>Peso atual: <b id="pesoAtual">-</b> kg</p>
@@ -80,18 +71,15 @@ nav a{flex:1;text-align:center;color:#35d6ff;padding:14px 2px;text-decoration:no
 <button onclick="guardarPeso()">Guardar peso</button>
 <div id="historico"></div>
 </section>
-
 <section class="card" id="recompensas">
 <h2>🏆 Recompensas</h2>
 <div id="badges"></div>
 </section>
-
 <nav>
 <a href="#painel">⚔️<br>Painel</a><a href="#missoes">📜<br>Missões</a>
 <a href="#treino">🏋️<br>Treino</a><a href="#evolucao">📈<br>Evolução</a>
 <a href="#recompensas">🏆<br>Prémios</a>
 </nav>
-
 <script>
 let s=JSON.parse(localStorage.getItem('bs2')||'{"xp":100,"done":{},"pesos":[]}');
 const hoje=new Date().toDateString();
@@ -105,7 +93,20 @@ document.querySelectorAll('.part').forEach(p=>p.onclick=()=>{
 document.querySelectorAll('.part').forEach(x=>x.classList.remove('sel'));
 document.querySelectorAll('[data-p="'+p.dataset.p+'"]').forEach(x=>x.classList.add('sel'));
 document.getElementById('info').textContent=treinos[p.dataset.p]});
-function animar(){let a=document.getElementById('avatar');a.classList.remove('flexing');void a.offsetWidth;a.classList.add('flexing')}
+function animar(){
+let a=document.getElementById('avatar');
+a.scrollIntoView({behavior:'smooth'});
+a.style.animation='none';
+let an=a.animate([
+{transform:'rotate(0deg)'},
+{transform:'rotate(75deg) translateY(60px)'},
+{transform:'rotate(75deg) translateY(95px)'},
+{transform:'rotate(75deg) translateY(60px)'},
+{transform:'rotate(75deg) translateY(95px)'},
+{transform:'rotate(75deg) translateY(60px)'},
+{transform:'rotate(75deg) translateY(95px)'},
+{transform:'rotate(0deg)'}],{duration:4000});
+an.onfinish=()=>a.style.animation='';}
 let int;
 function descanso(){let t=60;clearInterval(int);int=setInterval(()=>{t--;document.getElementById('timer').textContent="00:"+String(t).padStart(2,'0');if(t<=0){clearInterval(int);toast("⏰ Descanso terminado. Próxima série!");navigator.vibrate&&navigator.vibrate(300)}},1000)}
 function guardarPeso(){let v=document.getElementById('peso').value;if(!v)return;s.pesos.push(v);ganhar(10,'Peso registado')}
