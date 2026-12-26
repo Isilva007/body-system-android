@@ -1,1 +1,31 @@
-<!DOCTYPE html><html lang="pt"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>BODY SYSTEM 2.0</title><style>body{margin:0;background:#020617;color:#e0f2fe;padding:16px;font-family:Arial}h1{color:#38bdf8;text-align:center}.card{background:#0f172a;border:1px solid #0284c7;border-radius:14px;padding:16px;margin:14px 0}.bar{height:16px;background:#1e293b;border-radius:20px;overflow:hidden}.fill{height:100%;background:#22d3ee}button{background:#0284c7;color:#fff;border:0;border-radius:10px;padding:12px;width:100%;margin-top:10px;font-weight:bold}.diff{display:flex;gap:8px}.diff button{background:#1e293b}.diff http://button.on{background:#0284c7}label{display:block;padding:10px 0;border-bottom:1px solid #1e293b;font-size:17px}input[type=checkbox]{width:22px;height:22px}input[type=number]{width:100%;padding:12px;border-radius:10px;background:#020617;color:#fff;border:1px solid #0284c7;box-sizing:border-box}.big{font-size:28px;color:#38bdf8;font-weight:bold}</style></head><body><h1>BODY SYSTEM 2.0</h1><div class="card">HUNTER<div class="big">Nível <span id="level"></span></div><span id="xp"></span> XP<div class="bar"><div class="fill" id="fill"></div></div><div id="next"></div></div><div class="card"><h2>Dificuldade</h2><div class="diff"><button id="b-facil" onclick="setDiff('facil')">FÁCIL 50 XP</button><button id="b-normal" onclick="setDiff('normal')">NORMAL 100 XP</button><button id="b-dificil" onclick="setDiff('dificil')">DIFÍCIL 180 XP</button></div><h2>Missões diárias</h2><div id="quests"></div></div><div class="card"><h2>Metas diárias</h2><div id="goals"></div><button onclick="claim()">RECLAMAR RECOMPENSA</button><p id="msg"></p></div><div class="card"><h2>Evolução física</h2><p>Peso inicial: 101 kg | Altura: 1,75 m</p><p>Último peso: <b id="lastWeight">101 kg</b></p><input type="number" id="weight" step="0.1" placeholder="Peso de hoje"><button onclick="saveWeight()">GUARDAR PESO</button></div><script>const Q={facil:{xp:50,list:["Caminhada 2 km","Flexões 3x6","Agachamentos 3x10","Prancha 3x15s"]},normal:{xp:100,list:["Caminhada 3 km","Flexões 4x8","Agachamentos 3x12","Prancha 3x20s"]},dificil:{xp:180,list:["Caminhada 4 km","Flexões 5x10","Agachamentos 4x15","Prancha 4x30s","Abdominais 3x15"]}},G=["8.000 passos","Beber 2,5 litros de água","Zero refrigerante e açúcar","Dormir pelo menos 7 horas"];let diff=localStorage.diff||"normal",xp=+localStorage.xp||0;const today=()=>new Date().toISOString().slice(0,10);function render(){document.querySelectorAll(".diff button").forEach(b=>b.classList.remove("on"));document.getElementById("b-"+diff).classList.add("on");quests.innerHTML=Q[diff].list.map((q,i)=>`<label><input type=checkbox data-k=q${i} onchange=save()> ${q}</label>`).join("");goals.innerHTML=G.map((g,i)=>`<label><input type=checkbox data-k=g${i} onchange=save()> ${g}</label>`).join("");let lv=Math.floor(xp/500)+1,inLv=xp%500;level.textContent=lv;document.getElementById("xp").textContent=xp;fill.style.width=inLv/5+"%";next.textContent="Faltam "+(500-inLv)+" XP para o nível "+(lv+1);let s=JSON.parse(localStorage["c"+today()]||"{}");document.querySelectorAll("[type=checkbox]").forEach(c=>c.checked=!!s[c.dataset.k]);if(localStorage.weight)lastWeight.textContent=localStorage.weight+" kg"}function save(){let o={};document.querySelectorAll("[type=checkbox]").forEach(c=>o[c.dataset.k]=c.checked);localStorage["c"+today()]=JSON.stringify(o)}function setDiff(d){diff=d;localStorage.diff=d;render()}function claim(){if(![...document.querySelectorAll("[type=checkbox]")].every(c=>c.checked)){msg.textContent="Completa tudo primeiro.";return}if(localStorage.claimed==today()){msg.textContent="Já reclamaste hoje.";return}xp+=Q[diff].xp;localStorage.xp=xp;localStorage.claimed=today();msg.textContent="+"+Q[diff].xp+" XP. Missão completa!";render()}function saveWeight(){if(weight.value){localStorage.weight=weight.value;render()}}render()</script></body></html>
+<!DOCTYPE html>
+<html lang="pt"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050816">
+<title>BODY SYSTEM 2.0</title>
+<link rel="manifest" href="manifest.json">
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#050816;color:#eaf6ff;padding:16px 16px 90px}
+h1{color:#35d6ff;text-align:center;letter-spacing:2px;text-shadow:0 0 18px #00aaff}
+.card{background:#0b1226;border:1px solid #1e90ff;border-radius:16px;padding:16px;margin:14px 0;box-shadow:0 0 18px #003a66}
+.bar{height:14px;background:#16213d;border-radius:20px;overflow:hidden}
+.fill{height:100%;background:linear-gradient(90deg,#0077ff,#35d6ff);transition:.5s}
+button{background:#0077ff;color:white;border:0;border-radius:12px;padding:12px 16px;font-weight:bold;width:100%;margin-top:10px}
+input{width:100%;padding:12px;border-radius:10px;border:1px solid #1e90ff;background:#050816;color:white;margin-top:8px}
+.stat{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #16213d}
+.mission{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #16213d}
+.mission input{width:22px;height:22px;margin:0}
+.done{opacity:.45;text-decoration:line-through}
+#avatar{display:block;margin:auto;width:230px;filter:drop-shadow(0 0 14px #00aaff)}
+.part{fill:#12365e;stroke:#35d6ff;stroke-width:2;cursor:pointer;transition:.3s}
+.part:hover,.part.sel{fill:#00aaff}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+#avatar{animation:float 3s ease-in-out infinite}
+@keyframes flex{0%,100%{transform:translateY(0)}50%{transform:translateY(22px)}}
+.flexing{animation:flex .8s ease-in-out 10!important}
+#toast{position:fixed;left:16px;right:16px;top:16px;background:#0b1e3a;border:1px solid #35d6ff;border-radius:14px;padding:14px;display:none;z-index:9;box-shadow:0 0 24px #00aaff}
+.badge{display:inline-block;padding:9px 12px;margin:5px;border:1px solid #35d6ff;border-radius:20px}
+.locked{opacity:.3}
+nav{position:fixed;bottom:0;left:0;right:0;background:#0b1226;display:flex;border-top:1px solid #1e90ff}
+nav a{flex:1;text-align:center;color:#35d6ff
