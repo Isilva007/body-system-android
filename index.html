@@ -28,4 +28,101 @@ input{width:100%;padding:12px;border-radius:10px;border:1px solid #1e90ff;backgr
 .badge{display:inline-block;padding:9px 12px;margin:5px;border:1px solid #35d6ff;border-radius:20px}
 .locked{opacity:.3}
 nav{position:fixed;bottom:0;left:0;right:0;background:#0b1226;display:flex;border-top:1px solid #1e90ff}
-nav a{flex:1;text-align:center;color:#35d6ff
+nav a{flex:1;text-align:center;color:#35d6ff;padding:14px 2px;text-decoration:none;font-size:12px}
+.big{font-size:42px;text-align:center;color:#35d6ff;font-weight:bold}
+</style></head><body>
+<div id="toast"></div>
+<h1>BODY SYSTEM 2.0</h1>
+
+<section class="card" id="painel">
+<h2>⚔️ Painel do Jogador</h2>
+<p><b>Classe:</b> Hunter &nbsp; <b>Patente:</b> <span id="rank">E</span></p>
+<h3>Nível <span id="level">1</span></h3>
+<div class="bar"><div class="fill" id="xpfill"></div></div>
+<p><span id="xp">100</span> / <span id="xpnext">500</span> XP</p>
+
+<svg id="avatar" viewBox="0 0 200 340">
+<circle class="part" data-p="cabeca" cx="100" cy="32" r="24"/>
+<path class="part" data-p="peito" d="M62 62 Q100 48 138 62 L132 125 Q100 138 68 125 Z"/>
+<path class="part" data-p="bracos" d="M62 66 L34 78 L24 155 L46 160 L62 105 Z"/>
+<path class="part" data-p="bracos" d="M138 66 L166 78 L176 155 L154 160 L138 105 Z"/>
+<rect class="part" data-p="abdomen" x="72" y="128" width="56" height="52" rx="10"/>
+<path class="part" data-p="pernas" d="M72 184 L96 184 L92 300 L68 300 Z"/>
+<path class="part" data-p="pernas" d="M104 184 L128 184 L132 300 L108 300 Z"/>
+</svg>
+<p style="text-align:center">👆 Toca numa parte do corpo do Hunter</p>
+<div class="card" id="info">Seleciona um músculo para veres o treino.</div>
+<button onclick="animar()">▶️ Ver boneco a fazer flexões</button>
+
+<div class="stat"><span>💪 Força</span><b id="forca">10</b></div>
+<div class="stat"><span>🏃 Resistência</span><b id="resist">10</b></div>
+<div class="stat"><span>🧠 Disciplina</span><b id="disc">10</b></div>
+<div class="stat"><span>🔥 Dias seguidos</span><b id="streak">1</b></div>
+</section>
+
+<section class="card" id="missoes">
+<h2>📜 Missões Diárias</h2>
+<div id="lista"></div>
+</section>
+
+<section class="card" id="treino">
+<h2>🏋️ Centro de Treino</h2>
+<p>Descanso entre séries</p>
+<div class="big" id="timer">01:00</div>
+<button onclick="descanso()">Iniciar descanso de 60s</button>
+<button onclick="ganhar(30,'Treino concluído')">✅ Concluir treino (+30 XP)</button>
+</section>
+
+<section class="card" id="evolucao">
+<h2>📈 Evolução Física</h2>
+<p>Peso atual: <b id="pesoAtual">-</b> kg</p>
+<input id="peso" type="number" placeholder="O teu peso em kg">
+<button onclick="guardarPeso()">Guardar peso</button>
+<div id="historico"></div>
+</section>
+
+<section class="card" id="recompensas">
+<h2>🏆 Recompensas</h2>
+<div id="badges"></div>
+</section>
+
+<nav>
+<a href="#painel">⚔️<br>Painel</a><a href="#missoes">📜<br>Missões</a>
+<a href="#treino">🏋️<br>Treino</a><a href="#evolucao">📈<br>Evolução</a>
+<a href="#recompensas">🏆<br>Prémios</a>
+</nav>
+
+<script>
+let s=JSON.parse(localStorage.getItem('bs2')||'{"xp":100,"done":{},"pesos":[]}');
+const hoje=new Date().toDateString();
+if(s.dia!==hoje){s.dia=hoje;s.done={}}
+const missoes=[["Flexões 4x15",40],["Agachamentos 4x20",40],["Prancha 3x45s",30],["Beber 2L de água",20],["Dormir 8 horas",20]];
+const treinos={cabeca:"🧠 Foco: lê 10 min e planeia o treino.",peito:"💪 Peito: flexões 4x15, flexões inclinadas 3x12.",bracos:"🦾 Braços: flexões diamante 3x10, fundos na cadeira 3x12.",abdomen:"🔥 Abdómen: prancha 3x45s, elevações de pernas 3x15.",pernas:"🦵 Pernas: agachamentos 4x20, lunges 3x12 cada perna."};
+function save(){localStorage.setItem('bs2',JSON.stringify(s));render()}
+function toast(t){let e=document.getElementById('toast');e.innerHTML="🔔 <b>[SISTEMA]</b><br>"+t;e.style.display='block';setTimeout(()=>e.style.display='none',3500)}
+function ganhar(n,t){let antes=Math.floor(s.xp/500);s.xp+=n;toast(t+"<br>+"+n+" XP");if(Math.floor(s.xp/500)>antes)setTimeout(()=>toast("🎉 SUBISTE DE NÍVEL!"),3600);save()}
+document.querySelectorAll('.part').forEach(p=>p.onclick=()=>{
+document.querySelectorAll('.part').forEach(x=>x.classList.remove('sel'));
+document.querySelectorAll('[data-p="'+p.dataset.p+'"]').forEach(x=>x.classList.add('sel'));
+document.getElementById('info').textContent=treinos[p.dataset.p]});
+function animar(){let a=document.getElementById('avatar');a.classList.remove('flexing');void a.offsetWidth;a.classList.add('flexing')}
+let int;
+function descanso(){let t=60;clearInterval(int);int=setInterval(()=>{t--;document.getElementById('timer').textContent="00:"+String(t).padStart(2,'0');if(t<=0){clearInterval(int);toast("⏰ Descanso terminado. Próxima série!");navigator.vibrate&&navigator.vibrate(300)}},1000)}
+function guardarPeso(){let v=document.getElementById('peso').value;if(!v)return;s.pesos.push(v);ganhar(10,'Peso registado')}
+function render(){
+let nivel=Math.floor(s.xp/500)+1;
+level.textContent=nivel;xp.textContent=s.xp;xpnext.textContent=nivel*500;
+xpfill.style.width=((s.xp%500)/500*100)+"%";
+rank.textContent=["E","D","C","B","A","S"][Math.min(nivel-1,5)];
+forca.textContent=10+nivel*2;resist.textContent=10+nivel*2;disc.textContent=10+Object.keys(s.done).length;
+avatar.style.width=(210+nivel*10)+"px";
+lista.innerHTML=missoes.map((m,i)=>`<label class="mission ${s.done[i]?'done':''}"><input type="checkbox" ${s.done[i]?'checked':''} onchange="missao(${i},${m[1]})">${m[0]} <b>+${m[1]} XP</b></label>`).join('');
+pesoAtual.textContent=s.pesos[s.pesos.length-1]||"-";
+historico.innerHTML=s.pesos.map(p=>`<div class="stat"><span>⚖️ Registo</span><b>${p} kg</b></div>`).join('');
+let b=[["🌱 Início",0],["🔥 500 XP",500],["⚔️ Hunter D",1000],["👑 Hunter S",2500]];
+badges.innerHTML=b.map(x=>`<span class="badge ${s.xp<x[1]?'locked':''}">${x[0]}</span>`).join('');
+}
+function missao(i,n){if(s.done[i]){delete s.done[i];s.xp-=n;save()}else{s.done[i]=1;ganhar(n,'Missão concluída')}}
+render();setTimeout(()=>toast("Nova missão diária disponível, Hunter."),800);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
