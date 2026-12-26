@@ -30,6 +30,47 @@ jobs:
         run: |
           unzip -q BODY_SYSTEM_2.0_Android_Offline_Project.zip
           ls -la
+      - name: Fix app start
+        run: |
+          python3 - <<'PY'
+          import pathlib
+          m = pathlib.Path('body_system_v2/app/src/main/AndroidManifest.xml')
+          m.write_text('''<?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <application android:label="BODY SYSTEM" android:theme="@android:style/Theme.Material.NoActionBar" android:usesCleartextTraffic="true">
+                  <activity android:name=".MainActivity" android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          ''')
+          k = pathlib.Path('body_system_v2/app/src/main/java/com/bodysystem/app/MainActivity.kt')
+          k.write_text('''package com.bodysystem.app
+          import android.app.Activity
+          import android.os.Bundle
+          import android.webkit.WebView
+          import android.webkit.WebViewClient
+          class MainActivity : Activity() {
+              private lateinit var web: WebView
+              override fun onCreate(savedInstanceState: Bundle?) {
+                  super.onCreate(savedInstanceState)
+                  web = WebView(this)
+                  web.settings.javaScriptEnabled = true
+                  web.settings.domStorageEnabled = true
+                  web.webViewClient = WebViewClient()
+                  setContentView(web)
+                  web.loadUrl("file:///android_asset/index.html")
+              }
+              override fun onBackPressed() {
+                  if (web.canGoBack()) web.goBack() else super.onBackPressed()
+              }
+          }
+          ''')
+          print('fixed')
+          PY
 
       - name: Build APK
         run: |
