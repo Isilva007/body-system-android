@@ -1,0 +1,46 @@
+
+name: Build BODY SYSTEM APK
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download repository
+        uses: actions/checkout@v4
+
+      - name: Install Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extract BODY SYSTEM project
+        run: |
+          unzip -q BODY_SYSTEM_2.0_Android_Offline_Project.zip
+          ls -la
+
+      - name: Build APK
+        run: |
+          cd body_system_v2
+          gradle --no-daemon assembleDebug
+
+      - name: Save APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: BODY-SYSTEM-2.0-APK
+          path: body_system_v2/app/build/outputs/apk/debug/app-debug.apk
