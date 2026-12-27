@@ -17,6 +17,10 @@ input{width:100%;padding:12px;border-radius:10px;border:1px solid #1e90ff;backgr
 .mission{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #16213d}
 .mission input{width:22px;height:22px;margin:0}
 .done{opacity:.45;text-decoration:line-through}
+.week{display:flex;justify-content:space-between;text-align:center;margin:14px 0}
+.week label{font-size:13px}
+.week input{width:24px;height:24px;margin:6px 0 0}
+.week .hoje{color:#35d6ff;font-weight:bold}
 #avatar{display:block;margin:auto;width:230px;filter:drop-shadow(0 0 14px #00aaff);animation:float 3s ease-in-out infinite}
 .part{fill:#12365e;stroke:#35d6ff;stroke-width:2;cursor:pointer;transition:.3s}
 .part:hover,.part.sel{fill:#00aaff}
@@ -51,10 +55,11 @@ nav a{flex:1;text-align:center;color:#35d6ff;padding:14px 2px;text-decoration:no
 <div class="stat"><span>💪 Força</span><b id="forca">10</b></div>
 <div class="stat"><span>🏃 Resistência</span><b id="resist">10</b></div>
 <div class="stat"><span>🧠 Disciplina</span><b id="disc">10</b></div>
-<div class="stat"><span>🔥 Dias seguidos</span><b id="streak">1</b></div>
+<div class="stat"><span>🔥 Dias esta semana</span><b id="streak">0</b></div>
 </section>
 <section class="card" id="missoes">
 <h2>📜 Missões Diárias</h2>
+<div class="week" id="semana"></div>
 <div id="lista"></div>
 </section>
 <section class="card" id="treino">
@@ -82,13 +87,19 @@ nav a{flex:1;text-align:center;color:#35d6ff;padding:14px 2px;text-decoration:no
 </nav>
 <script>
 let s=JSON.parse(localStorage.getItem('bs2')||'{"xp":100,"done":{},"pesos":[]}');
-const hoje=new Date().toDateString();
+if(!s.semana)s.semana=[0,0,0,0,0,0,0];
+const agora=new Date(),hoje=agora.toDateString();
+const seg=new Date(agora);seg.setDate(agora.getDate()-((agora.getDay()+6)%7));
+const chaveSemana=seg.toDateString();
+if(s.semanaChave!==chaveSemana){s.semanaChave=chaveSemana;s.semana=[0,0,0,0,0,0,0]}
 if(s.dia!==hoje){s.dia=hoje;s.done={}}
 const missoes=[["Flexões 4x15",40],["Agachamentos 4x20",40],["Prancha 3x45s",30],["Beber 2L de água",20],["Dormir 8 horas",20]];
+const dias=["Seg","Ter","Qua","Qui","Sex","Sáb","Dom"];
 const treinos={cabeca:"🧠 Foco: lê 10 min e planeia o treino.",peito:"💪 Peito: flexões 4x15, flexões inclinadas 3x12.",bracos:"🦾 Braços: flexões diamante 3x10, fundos na cadeira 3x12.",abdomen:"🔥 Abdómen: prancha 3x45s, elevações de pernas 3x15.",pernas:"🦵 Pernas: agachamentos 4x20, lunges 3x12 cada perna."};
 function save(){localStorage.setItem('bs2',JSON.stringify(s));render()}
 function toast(t){let e=document.getElementById('toast');e.innerHTML="🔔 <b>[SISTEMA]</b><br>"+t;e.style.display='block';setTimeout(()=>e.style.display='none',3500)}
 function ganhar(n,t){let antes=Math.floor(s.xp/500);s.xp+=n;toast(t+"<br>+"+n+" XP");if(Math.floor(s.xp/500)>antes)setTimeout(()=>toast("🎉 SUBISTE DE NÍVEL!"),3600);save()}
+function marcarDia(i,el){s.semana[i]=el.checked?1:0;save()}
 document.querySelectorAll('.part').forEach(p=>p.onclick=()=>{
 document.querySelectorAll('.part').forEach(x=>x.classList.remove('sel'));
 document.querySelectorAll('[data-p="'+p.dataset.p+'"]').forEach(x=>x.classList.add('sel'));
@@ -116,7 +127,10 @@ level.textContent=nivel;xp.textContent=s.xp;xpnext.textContent=nivel*500;
 xpfill.style.width=((s.xp%500)/500*100)+"%";
 rank.textContent=["E","D","C","B","A","S"][Math.min(nivel-1,5)];
 forca.textContent=10+nivel*2;resist.textContent=10+nivel*2;disc.textContent=10+Object.keys(s.done).length;
+streak.textContent=s.semana.reduce((a,b)=>a+b,0)+"/7";
 avatar.style.width=(210+nivel*10)+"px";
+let diaHoje=(new Date().getDay()+6)%7;
+semana.innerHTML=dias.map((d,i)=>`<label class="${i==diaHoje?'hoje':''}">${d}<br><input type="checkbox" ${s.semana[i]?'checked':''} onchange="marcarDia(${i},this)"></label>`).join('');
 lista.innerHTML=missoes.map((m,i)=>`<label class="mission ${s.done[i]?'done':''}"><input type="checkbox" ${s.done[i]?'checked':''} onchange="missao(${i},${m[1]})">${m[0]} <b>+${m[1]} XP</b></label>`).join('');
 pesoAtual.textContent=s.pesos[s.pesos.length-1]||"-";
 historico.innerHTML=s.pesos.map(p=>`<div class="stat"><span>⚖️ Registo</span><b>${p} kg</b></div>`).join('');
